@@ -1,0 +1,17 @@
+{
+  "name": "Apto 206 — Gestão",
+  "short_name": "Apto 206",
+  "description": "Estadias, custos, agenda e divisão do lucro do Apto 206 em Copacabana.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F3EC",
+  "theme_color": "#6F7650",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
