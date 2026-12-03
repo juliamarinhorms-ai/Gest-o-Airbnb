@@ -50,23 +50,43 @@
     return j.r;
   }
 
+
+  // junta mudanças ainda não enviadas (feitas sem internet) com os dados recebidos
+  function comPendente(d) {
+    const pend = ler(K.pend);
+    if (!pend) return d;
+    const m = mesclar(ler(K.snap) || dadosDe(d), pend, dadosDe(d));
+    return Object.assign({}, d, m, { _precisaSalvar: true });
+  }
+  // confere a planilha sem travar a tela; avisa o app se algo mudou
+  let buscando = null;
+  function buscarNovo() {
+    if (buscando) return buscando;
+    buscando = chamar('carregar', []).then((d) => {
+      buscando = null;
+      const antes = ler(K.cache);
+      if (ler(K.pend)) { avisar('__apto206Conferido', { mudou: false }); return; } // há mudanças locais: o salvamento junta tudo
+      const mudou = !antes || String(antes.versao) !== String(d.versao) || !igual(antes.formulario, d.formulario);
+      gravar(K.cache, d); versao = d.versao ?? versao; gravar(K.ver, versao); gravar(K.snap, dadosDe(d));
+      avisar('__apto206Conferido', { mudou, dados: d });
+    }, (e) => { buscando = null; avisar('__apto206Conferido', { erro: e }); });
+    return buscando;
+  }
+  const avisar = (nome, v) => { if (typeof window[nome] === 'function') { try { window[nome](v); } catch (e) { console.error(e); } } };
+
   const acoes = {
     async carregar() {
       if (!cfg) { mostrarConectar(); return new Promise(() => {}); }
-      let d, offline = false;
-      try { d = await chamar('carregar', []); gravar(K.cache, d); }
-      catch (e) {
-        if (e.code !== 'rede') throw e;
-        d = ler(K.cache); if (!d) throw e; offline = true;
+      const cache = ler(K.cache);
+      // Abre na hora com o que está guardado no aparelho e confere com a planilha por trás.
+      if (cache) {
+        buscarNovo();
+        return comPendente(Object.assign({}, cache, { _doAparelho: true }));
       }
-      versao = d.versao ?? versao; gravar(K.ver, versao);
-      const pend = ler(K.pend);
-      if (pend) {
-        const m = mesclar(ler(K.snap) || dadosDe(d), pend, dadosDe(d));
-        d = Object.assign({}, d, m, { _precisaSalvar: true });
-      } else if (!offline) gravar(K.snap, dadosDe(d));
-      if (offline) d._offline = true;
-      return d;
+      const d = await chamar('carregar', []);
+      gravar(K.cache, d); versao = d.versao ?? versao; gravar(K.ver, versao);
+      if (!ler(K.pend)) gravar(K.snap, dadosDe(d));
+      return comPendente(d);
     },
     async salvar(dados) {
       const enviado = dadosDe(dados);
@@ -104,6 +124,7 @@
 
   window.APTO = {
     pendente(d) { gravar(K.pend, dadosDe(d)); },
+    conferir: () => buscarNovo(),
     conectado: () => !!cfg,
     endereco: () => (cfg ? cfg.url : ''),
     desconectar() { [K.cfg, K.cache, K.snap, K.ver].forEach(apagar); location.reload(); },

@@ -338,7 +338,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.2)}
 .toast[hidden]{display:none}
-.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}.sync:empty{display:none}.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}.sync.salvando i{background:var(--warn)}.sync.erro{color:var(--bad)}.sync.erro i{background:var(--bad)}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}.sync:empty{display:none}.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}.sync.salvando i{background:var(--warn)}.sync.conferindo i{background:#C9A45C;animation:pulsar 1s ease-in-out infinite alternate}@keyframes pulsar{to{opacity:.3}}.sync.erro{color:var(--bad)}.sync.erro i{background:var(--bad)}
 .status{font-size:13px;color:var(--muted);padding:30px 0;text-align:center}
 .mes-g{margin-top:14px}
 .mes-g:first-child{margin-top:0}
@@ -1956,7 +1956,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   function mostrarSync(estado, msg) {
     const el = $('sync'); el.className = 'sync ' + estado; el.replaceChildren(h('i'),
-      estado === 'salvando' ? 'Salvando no Google Drive…' : estado === 'erro' ? (msg || 'Não foi possível salvar no Drive. Tentando de novo…') : `Salvo no Google Drive${salvoEm ? ' às ' + hora(salvoEm) : ''}`);
+      estado === 'salvando' ? 'Salvando no Google Drive…' : estado === 'conferindo' ? 'Conferindo com o Drive…' : estado === 'erro' ? (msg || 'Não foi possível salvar no Drive. Tentando de novo…') : `Salvo no Google Drive${salvoEm ? ' às ' + hora(salvoEm) : ''}`);
   }
   // ---------- backup automático no Google Drive (versão aberta no Claude) ----------
   const DRIVE = 'Google Drive';
@@ -2400,9 +2400,20 @@ window.RelPDF = (() => {
     S.okE = S.okC = true; salvoEm = null;
     const a1 = aplicarFixas(), a2 = aplicarFormulario();
     if (d._precisaSalvar || a1 || a2) salvar();
-    else if (d._offline) { mostrarSync('erro', 'Sem internet. Mostrando os dados guardados neste aparelho.'); render(); }
+    else if (d._doAparelho) { mostrarSync('conferindo'); render(); }
     else { mostrarSync('ok'); render(); }
   }
+  // resposta da conferência com a planilha (feita por trás, depois de abrir com os dados do aparelho)
+  window.__apto206Conferido = (r) => {
+    if (r.erro) {
+      if (pendente || salvando) return;
+      const e = r.erro;
+      mostrarSync('erro', e.code === 'chave' ? 'A chave do app não confere. Vá em Dados › Conexão deste aparelho.' : e.code === 'rede' ? 'Sem internet. Mostrando os dados guardados neste aparelho.' : 'Não consegui conferir com o Drive: ' + (e.message || e));
+      return;
+    }
+    if (pendente || salvando) return;
+    if (r.mudou && r.dados) aplicarCarregado(r.dados); else mostrarSync('ok');
+  };
   // usado pela conexão quando outro aparelho salvou antes: aplica as mudanças juntadas e salva de novo
   window.__apto206Aplicar = (m) => { S.est = m.estadias; S.cus = m.custos; S.cfg = mergeCfg(m.config); S.tar = normTar(m.tarefas); salvar(); toast('Juntei suas mudanças com as do outro aparelho'); };
   $('bkImport').addEventListener('change', async (ev) => {
@@ -2427,11 +2438,17 @@ window.RelPDF = (() => {
     if (!GAS) { render(); toast('Atualizado'); return; }
     if (pendente || salvando) { clearTimeout(tSync); sincronizar(); toast('Enviando suas mudanças para o Drive…'); return; }
     bt.classList.add('girando'); bt.disabled = true;
+    if (window.APTO && APTO.conferir) {
+      mostrarSync('conferindo');
+      APTO.conferir().finally(() => { bt.classList.remove('girando'); bt.disabled = false; if (!pendente && !salvando && $('sync').classList.contains('ok')) toast('Dados atualizados'); });
+      return;
+    }
     GAS.run.withSuccessHandler((d) => { bt.classList.remove('girando'); bt.disabled = false; if (pendente || salvando) return; aplicarCarregado(d); toast(d && d._offline ? 'Sem internet: mostrando os dados guardados' : 'Dados atualizados'); })
       .withFailureHandler((e) => { bt.classList.remove('girando'); bt.disabled = false; toast('Não consegui atualizar: ' + (e && e.message ? e.message : e)); }).carregar();
   }
   function recarregar() {
     if (!GAS || pendente || salvando || !S.okE || Date.now() - carregadoEm < 20000) return;
+    if (window.APTO && APTO.conferir) { carregadoEm = Date.now(); APTO.conferir(); return; }
     GAS.run.withSuccessHandler((d) => { if (pendente || salvando) return; aplicarCarregado(d); }).withFailureHandler(() => {}).carregar();
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recarregar(); });
