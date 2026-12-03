@@ -157,7 +157,26 @@ nav button[data-count]::after{content:attr(data-count);margin-left:auto;backgrou
 .side-foot b{color:#f7f3ec;font-weight:700}
 .content{min-width:0;padding:22px 34px 60px}
 .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.search{flex:1;max-width:420px}
+.navbtns{display:flex;gap:4px}
+.ico{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;padding:0;flex:none}
+.ico:hover:not(:disabled){background:var(--olive-soft)}
+.ico:disabled{opacity:.35;cursor:default}
+.ico.girando svg{animation:girar .8s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ico.girando svg{animation:none}}
+.search{position:relative}
+.search .lupa{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex;pointer-events:none}
+.search input{padding-left:38px!important}
+.busca-res{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(43,42,38,.14);max-height:min(70vh,460px);overflow:auto;padding:6px}
+.busca-res .bg{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
+.busca-res button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:9px;font:inherit;color:var(--fg);cursor:pointer}
+.busca-res button:hover,.busca-res button.sel{background:var(--olive-soft)}
+.busca-res button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.busca-res button small{color:var(--muted);font-size:12px;white-space:nowrap}
+.busca-res .vazio{padding:12px;color:var(--muted);font-size:13px}
+
+.search{flex:1 1 360px;max-width:640px}
+.busca-res{min-width:min(360px,calc(100vw - 28px))}
 .search input{border-radius:99px;background:var(--panel);padding:9px 16px}
 main{padding:0}
 section[hidden]{display:none}
@@ -171,6 +190,10 @@ section[hidden]{display:none}
   nav button::before{display:none}
   .content{padding:16px 14px 50px}
   .search{flex-basis:100%;max-width:none;order:3}
+  .topbar{gap:8px}
+  #topNova{display:none}
+  .topbar .spacer{display:none}
+  .topbar .sync{margin-left:auto;font-size:12px}
   h1{font-size:27px}
 }
 /* saudação */
@@ -219,6 +242,15 @@ tr.click{cursor:pointer}
 tr.click:hover td{background:var(--chip)}
 .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
 .tag.warn{color:var(--warn)}
+.filtros{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin:4px 0 10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.filtros label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.filtros select,.filtros input{width:auto;min-width:0;font-size:14px;padding:7px 10px}
+.filtros .f-busca{flex:1 1 160px}.filtros .f-busca input{width:100%}
+.filtros .btn{align-self:flex-end}
+.f-resumo{margin:0 0 10px;font-size:13px;color:var(--muted)}.f-resumo b{color:var(--fg)}
+tr.grupo td{background:var(--bg);font-weight:700;text-align:left;font-size:12px;letter-spacing:.03em;color:var(--accent-d);padding-top:12px}
+.tag.sit-c{background:var(--olive-soft);color:var(--accent-d)}.tag.sit-a{background:var(--lucas);color:#fff}.tag.sit-f{background:#F6E9C9;color:#8A5F12}
+@media (max-width:640px){.filtros label{flex:1 1 calc(50% - 6px)}.filtros select{width:100%}.filtros .f-busca{flex-basis:100%}}
 .tag.ok{color:var(--ok)}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .alert{border:1px solid #e8d9b0;color:var(--fg);background:var(--sand);border-radius:14px;padding:12px 16px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -345,10 +377,20 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 </aside>
 <div class="content">
 <div class="topbar">
-  <div class="search"><input type="search" id="busca" placeholder="Buscar hóspede pelo nome…" aria-label="Buscar hóspede"></div>
+  <div class="navbtns">
+    <button class="ico" id="navVoltar" title="Voltar" aria-label="Voltar" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+    <button class="ico" id="navAvancar" title="Avançar" aria-label="Avançar" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button class="ico" id="navAtualizar" title="Atualizar dados" aria-label="Atualizar dados"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  </div>
+  <div class="search">
+    <span class="lupa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
+    <input type="search" id="busca" placeholder="Buscar hóspede, custo, tarefa ou mês…" aria-label="Buscar" autocomplete="off">
+    <div class="busca-res" id="buscaRes" hidden></div>
+  </div>
   <span class="spacer"></span>
   <div class="sync" id="sync" role="status"></div>
   <button class="btn primary" id="topNova">+ Nova estadia</button>
+  <button class="ico" id="navConfig" title="Configurações (Dados)" aria-label="Configurações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
 <main>
   <div id="status" class="status">Carregando dados…</div>
@@ -490,14 +532,30 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
       <div class="row" style="margin-bottom:12px">
         <h2 style="margin:0">Estadias</h2>
         <span class="spacer"></span>
-        <select id="fEst" style="width:auto">
-          <option value="todas">Todas</option>
-          <option value="futuras">Futuras</option>
-          <option value="incompletas">Com dados faltando</option>
-        </select>
-        <input id="qEst" type="search" placeholder="Buscar hóspede" style="width:180px">
         <button class="btn primary" id="estNova">+ Nova estadia</button>
       </div>
+      <div class="filtros" id="filtrosEst">
+        <label>Ano<select id="fEstAno"></select></label>
+        <label>Mês<select id="fEstMes"></select></label>
+        <label>Situação<select id="fEst">
+          <option value="todas">Todas</option>
+          <option value="concluidas">Concluídas</option>
+          <option value="agora">Hospedado agora</option>
+          <option value="futuras">Futuras</option>
+          <option value="incompletas">Com dados faltando</option>
+        </select></label>
+        <label>Ordenar por<select id="fEstOrd">
+          <option value="data-desc">Check-in: mais recente primeiro</option>
+          <option value="data-asc">Check-in: mais antigo primeiro</option>
+          <option value="valor-desc">Valor: maior primeiro</option>
+          <option value="valor-asc">Valor: menor primeiro</option>
+          <option value="noites-desc">Mais noites primeiro</option>
+          <option value="nome">Nome do hóspede (A–Z)</option>
+        </select></label>
+        <label class="f-busca">Buscar<input id="qEst" type="search" placeholder="Nome do hóspede"></label>
+        <button class="btn sm" id="fEstLimpar" hidden>Limpar filtros</button>
+      </div>
+      <p class="f-resumo" id="resumoEst"></p>
       <div class="scroll"><table id="tabEst"></table></div>
     </div>
   </section>
@@ -635,6 +693,21 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     <div class="card" style="margin-top:12px">
       <h2>Custos por mês</h2>
       <p class="note">Toque numa conta "a lançar" para preencher o valor. Se não houve cobrança naquele mês, use "Não teve".</p>
+      <div class="filtros" id="filtrosCus">
+        <label>Ano<select id="fCusAno"></select></label>
+        <label>Mês<select id="fCusLMes"></select></label>
+        <label>Tipo<select id="fCusTipo"></select></label>
+        <label>Situação do mês<select id="fCusSit"><option value="todos">Todos</option><option value="abertos">Com contas a lançar</option><option value="fechados">Fechados</option></select></label>
+        <label>Ordenar por<select id="fCusOrd">
+          <option value="mes-desc">Mês: mais recente primeiro</option>
+          <option value="mes-asc">Mês: mais antigo primeiro</option>
+          <option value="valor-desc">Dentro do mês: maior valor primeiro</option>
+          <option value="valor-asc">Dentro do mês: menor valor primeiro</option>
+        </select></label>
+        <label class="f-busca">Buscar<input id="qCus" type="search" placeholder="Descrição"></label>
+        <button class="btn sm" id="fCusLimpar" hidden>Limpar filtros</button>
+      </div>
+      <p class="f-resumo" id="resumoCus"></p>
       <div id="listaCustos"></div>
     </div>
     <div class="card" style="margin-top:12px">
@@ -1276,20 +1349,61 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     $('calFer').replaceChildren(...lista.flatMap(([d, fs]) => fs.map((f) => h('span', { class: 'fer ' + f.tipo, title: ROT_FER[f.tipo] }, `${fDataCurta(d)} · ${f.nome}${f.tipo === 'facultativo' ? ' (ponto facultativo)' : ''}`))));
   }
 
+  // ---------- filtros das listas ----------
+  const FILTROS_K = 'apto206-filtros';
+  const lerFiltros = () => { try { return JSON.parse(localStorage.getItem(FILTROS_K) || '{}'); } catch (_) { return {}; } };
+  const guardarFiltros = () => { const o = {}; ['fEstAno', 'fEstMes', 'fEst', 'fEstOrd', 'fCusAno', 'fCusLMes', 'fCusTipo', 'fCusSit', 'fCusOrd'].forEach((id) => (o[id] = $(id).value)); try { localStorage.setItem(FILTROS_K, JSON.stringify(o)); } catch (_) {} };
+  const Cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  function opcoes(sel, lista, todos) {
+    const atual = sel.options.length ? sel.value : lerFiltros()[sel.id] || '';
+    sel.replaceChildren(new Option(todos, ''), ...lista.map(([v, t]) => new Option(t, v)));
+    sel.value = lista.some(([v]) => v === atual) ? atual : '';
+  }
+  const opMeses = () => MESES.map((n, i) => [pad(i + 1), Cap(n)]);
+  const sitEst = (e, hj) => (!isoOk(e.checkin) ? '' : (e.checkout || e.checkin) <= hj ? 'concluidas' : e.checkin <= hj ? 'agora' : 'futuras');
+  const SIT_ROT = { concluidas: ['Concluída', 'sit-c'], agora: ['Hospedado agora', 'sit-a'], futuras: ['Futura', 'sit-f'] };
   function renderEst() {
-    const f = $('fEst').value, q = $('qEst').value.trim().toLowerCase(), hj = hoje();
-    let L = [...S.est];
-    if (f === 'futuras') L = L.filter((e) => (e.checkout || e.pagamento || e.checkin || '') >= hj);
-    if (f === 'incompletas') L = L.filter(incompleta);
-    if (q) L = L.filter((e) => (e.hospede || '').toLowerCase().includes(q));
-    const key = (e) => e.checkin || e.pagamento || '';
-    L.sort((a, b) => (key(a) < key(b) ? 1 : -1));
-    const head = h('tr', null, ...['Hóspede', 'Pessoas', 'Cadastro', 'Check-in', 'Check-out', 'Noites', 'Pagamento', 'Valor', ''].map((t, i) => h('th', { class: i === 0 ? 'l' : '' }, t)));
-    const rows = L.map((e) => h('tr', { class: 'click', onclick: () => abrirEst(e) },
-      h('td', null, (e.hospede || '').trim() ? e.hospede : h('span', { class: 'tag warn' }, 'sem nome')),
-      h('td', null, e.hospedes ? e.hospedes : '—'), h('td', null, respostaDe(e) ? h('span', { class: 'tag ok' }, '✓ preenchido') : (S.form && (e.checkin || '') >= hoje() ? h('span', { class: 'tag warn' }, 'pendente') : '—')), h('td', null, fData(e.checkin) + (e.horaCheckin ? ' · ' + e.horaCheckin : '')), h('td', null, fData(e.checkout) + (e.horaCheckout ? ' · ' + e.horaCheckout : '')), h('td', null, noites(e) ?? '—'),
-      h('td', null, fData(e.pagamento)), h('td', null, brl.format(num(e.valor))), h('td', null, h('button', { class: 'btn sm' }, 'Editar'))));
-    $('tabEst').replaceChildren(h('thead', null, head), h('tbody', null, rows.length ? rows : [h('tr', null, h('td', { colspan: 9, class: 'empty' }, 'Nenhuma estadia aqui.'))]));
+    const hj = hoje(), anos = [...new Set(S.est.map((e) => (e.checkin || e.pagamento || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+    opcoes($('fEstAno'), anos.map((a) => [a, a]), 'Todos'); opcoes($('fEstMes'), opMeses(), 'Todos');
+    if (!$('fEstOrd').dataset.ok) { $('fEstOrd').value = lerFiltros().fEstOrd || 'data-desc'; $('fEstOrd').dataset.ok = '1'; }
+    const ano = $('fEstAno').value, mes = $('fEstMes').value, f = $('fEst').value, ord = $('fEstOrd').value, q = $('qEst').value.trim().toLowerCase();
+    const dataDe = (e) => e.checkin || e.pagamento || '';
+    const L = S.est.filter((e) => {
+      const d = dataDe(e);
+      if (ano && d.slice(0, 4) !== ano) return false;
+      if (mes && d.slice(5, 7) !== mes) return false;
+      if (f === 'incompletas' ? !incompleta(e) : f !== 'todas' && sitEst(e, hj) !== f) return false;
+      if (q && !(e.hospede || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const porData = (a, b) => (dataDe(a) < dataDe(b) ? 1 : dataDe(a) > dataDe(b) ? -1 : 0);
+    const cmp = {
+      'data-desc': porData, 'data-asc': (a, b) => porData(b, a),
+      'valor-desc': (a, b) => num(b.valor) - num(a.valor), 'valor-asc': (a, b) => num(a.valor) - num(b.valor),
+      'noites-desc': (a, b) => (noites(b) || 0) - (noites(a) || 0), nome: (a, b) => (a.hospede || '').localeCompare(b.hospede || '', 'pt-BR'),
+    }[ord] || porData;
+    L.sort(cmp);
+    const ativo = !!(ano || mes || f !== 'todas' || q || ord !== 'data-desc');
+    $('fEstLimpar').hidden = !ativo;
+    const tot = c2(L.reduce((a, e) => a + num(e.valor), 0)), nts = L.reduce((a, e) => a + (noites(e) || 0), 0);
+    $('resumoEst').replaceChildren(h('b', null, `${L.length} estadia${L.length === 1 ? '' : 's'}`), ` · ${nts} noite${nts === 1 ? '' : 's'} · `, h('b', null, brl.format(tot)), ativo ? ` (de ${S.est.length} no total)` : '');
+    const head = h('tr', null, ...['Hóspede', 'Situação', 'Pessoas', 'Cadastro', 'Check-in', 'Check-out', 'Noites', 'Pagamento', 'Valor', ''].map((t, i) => h('th', { class: i <= 1 ? 'l' : '' }, t)));
+    const agrupar = ord.startsWith('data');
+    const rows = []; let grupo = null;
+    L.forEach((e) => {
+      const g = (dataDe(e) || '').slice(0, 7);
+      if (agrupar && g && g !== grupo) {
+        grupo = g; const doMes = L.filter((x) => (dataDe(x) || '').slice(0, 7) === g);
+        rows.push(h('tr', { class: 'grupo' }, h('td', { colspan: 10 }, `${Cap(mesNome(g))} · ${doMes.length} estadia${doMes.length === 1 ? '' : 's'} · ${brl.format(c2(doMes.reduce((a, x) => a + num(x.valor), 0)))}`)));
+      }
+      const sit = SIT_ROT[sitEst(e, hj)];
+      rows.push(h('tr', { class: 'click', onclick: () => abrirEst(e) },
+        h('td', null, (e.hospede || '').trim() ? e.hospede : h('span', { class: 'tag warn' }, 'sem nome')),
+        h('td', { class: 'l' }, sit ? h('span', { class: 'tag ' + sit[1] }, sit[0]) : '—'),
+        h('td', null, e.hospedes ? e.hospedes : '—'), h('td', null, respostaDe(e) ? h('span', { class: 'tag ok' }, '✓ preenchido') : (S.form && (e.checkin || '') >= hoje() ? h('span', { class: 'tag warn' }, 'pendente') : '—')), h('td', null, fData(e.checkin) + (e.horaCheckin ? ' · ' + e.horaCheckin : '')), h('td', null, fData(e.checkout) + (e.horaCheckout ? ' · ' + e.horaCheckout : '')), h('td', null, noites(e) ?? '—'),
+        h('td', null, fData(e.pagamento)), h('td', null, brl.format(num(e.valor))), h('td', null, h('button', { class: 'btn sm' }, 'Editar'))));
+    });
+    $('tabEst').replaceChildren(h('thead', null, head), h('tbody', null, rows.length ? rows : [h('tr', null, h('td', { colspan: 10, class: 'empty' }, ativo ? 'Nenhuma estadia com esses filtros.' : 'Nenhuma estadia aqui.'))]));
   }
 
   function pendentes() {
@@ -1348,18 +1462,38 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     renderFixas();
     const pend = pendentes();
     $('pendentesBox').replaceChildren(...(pend.length ? [h('div', { class: 'alert' }, 'Contas a lançar:', pend.map(([m, k]) => h('button', { class: 'btn sm', onclick: () => lancarPendente(m, k) }, `${k} · ${mesRot(m)}`)))] : []));
-    const grupos = {};
-    grupos[hoje().slice(0, 7)] = [];
-    S.cus.forEach((c) => (grupos[c.mes] = grupos[c.mes] || []).push(c));
-    const meses = Object.keys(grupos).sort().reverse();
+    const anosC = [...new Set([...S.cus.map((c) => c.mes.slice(0, 4)), hoje().slice(0, 4)])].sort().reverse();
+    opcoes($('fCusAno'), anosC.map((a) => [a, a]), 'Todos'); opcoes($('fCusLMes'), opMeses(), 'Todos');
+    const tipos = [...new Set([...CATS, ...S.cus.map((c) => c.categoria)])].filter((t) => S.cus.some((c) => c.categoria === t));
+    opcoes($('fCusTipo'), tipos.map((t) => [t, t]), 'Todos');
+    if (!$('fCusOrd').dataset.ok) { const fl = lerFiltros(); $('fCusOrd').value = fl.fCusOrd || 'mes-desc'; $('fCusSit').value = fl.fCusSit || 'todos'; $('fCusOrd').dataset.ok = '1'; }
+    const fa = $('fCusAno').value, fm = $('fCusLMes').value, ft = $('fCusTipo').value, fs = $('fCusSit').value, fo = $('fCusOrd').value, fq = $('qCus').value.trim().toLowerCase();
+    const ativoC = !!(fa || fm || ft || fs !== 'todos' || fq || fo !== 'mes-desc');
+    $('fCusLimpar').hidden = !ativoC;
+    const grupos = {}, mesAtual = hoje().slice(0, 7);
+    if ((!fa || fa === mesAtual.slice(0, 4)) && (!fm || fm === mesAtual.slice(5, 7)) && !ft && !fq) grupos[mesAtual] = [];
+    S.cus.forEach((c) => {
+      if (fa && c.mes.slice(0, 4) !== fa) return;
+      if (fm && c.mes.slice(5, 7) !== fm) return;
+      if (ft && c.categoria !== ft) return;
+      if (fq && !`${c.descricao || ''} ${c.categoria}`.toLowerCase().includes(fq)) return;
+      (grupos[c.mes] = grupos[c.mes] || []).push(c);
+    });
+    const fechadoMes = (m) => contasFechamento().every((k) => S.cus.some((c) => c.mes === m && c.categoria === k));
+    let meses = Object.keys(grupos).sort();
+    if (fs === 'abertos') meses = meses.filter((m) => !fechadoMes(m));
+    if (fs === 'fechados') meses = meses.filter(fechadoMes);
+    if (fo !== 'mes-asc') meses.reverse();
+    const visiveis = meses.flatMap((m) => grupos[m]), totC = c2(visiveis.reduce((a, c) => a + num(c.valor), 0));
+    $('resumoCus').replaceChildren(h('b', null, `${visiveis.length} custo${visiveis.length === 1 ? '' : 's'}`), ` em ${meses.length} ${meses.length === 1 ? 'mês' : 'meses'} · `, h('b', null, brl.format(totC)), ativoC ? ` (de ${S.cus.length} no total)` : '');
     const box = $('listaCustos'); box.replaceChildren();
-    if (!meses.length) { box.append(h('div', { class: 'empty' }, 'Nenhum custo lançado.')); return; }
+    if (!meses.length) { box.append(h('div', { class: 'empty' }, ativoC ? 'Nenhum custo com esses filtros.' : 'Nenhum custo lançado.')); return; }
     meses.forEach((m) => {
-      const cs = grupos[m].sort((a, b) => CATS.indexOf(a.categoria) - CATS.indexOf(b.categoria));
+      const cs = grupos[m].sort(fo === 'valor-desc' ? (a, b) => num(b.valor) - num(a.valor) : fo === 'valor-asc' ? (a, b) => num(a.valor) - num(b.valor) : (a, b) => CATS.indexOf(a.categoria) - CATS.indexOf(b.categoria));
       const total = c2(cs.reduce((a, c) => a + num(c.valor), 0));
-      const faltam = contasFechamento().filter((k) => !cs.some((c) => c.categoria === k));
+      const faltam = contasFechamento().filter((k) => !S.cus.some((c) => c.mes === m && c.categoria === k));
       box.append(h('div', { class: 'mes-g' },
-        h('div', { class: 'mes-h' }, h('b', null, mesNome(m)), h('span', { class: 'm' }, brl.format(total)), h('span', { class: 'spacer' }),
+        h('div', { class: 'mes-h' }, h('b', null, mesNome(m)), h('span', { class: 'm' }, brl.format(total) + (ft || fq ? ' (filtrado)' : '')), h('span', { class: 'spacer' }),
           faltam.length ? h('span', { class: 'row', style: 'gap:6px' }, h('span', { class: 'tag warn' }, 'A lançar:'), faltam.map((k) => h('button', { class: 'btn sm', onclick: () => lancarPendente(m, k) }, k)), h('button', { class: 'btn sm', title: 'Marca as contas a lançar deste mês como sem cobrança', onclick: (ev) => naoTeve(m, faltam, ev.currentTarget) }, 'Não teve')) : h('span', { class: 'tag ok' }, 'Fechado')),
         h('div', { class: 'list' }, cs.map((c) => h('div', { class: 'li' },
           h('div', null, h('div', null, c.categoria, c.parcela ? h('span', { class: 'tag parc-tag', style: 'margin-left:8px' }, 'parcela ' + c.parcela) : null), c.descricao ? h('div', { class: 'm' }, c.descricao) : null),
@@ -1717,7 +1851,30 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   }
 
   // ---------- navegação ----------
-  function irPara(tab) { S.tab = tab; try { history.replaceState(null, '', '#' + tab); } catch (_) {} render(); }
+  // ---------- navegação: voltar / avançar ----------
+  const NAV = { pilha: [], i: -1 };
+  const lugar = () => ({ tab: S.tab, mes: S.mesSel || null });
+  function atualizarSetas() { $('navVoltar').disabled = NAV.i <= 0; $('navAvancar').disabled = NAV.i >= NAV.pilha.length - 1; }
+  function irPara(tab, semHistorico) {
+    S.tab = tab;
+    if (!semHistorico) {
+      const atual = NAV.pilha[NAV.i], novo = lugar();
+      if (!atual || atual.tab !== novo.tab || atual.mes !== novo.mes) {
+        NAV.pilha = NAV.pilha.slice(0, NAV.i + 1); NAV.pilha.push(novo); NAV.i = NAV.pilha.length - 1;
+        try { history.pushState({ apto: NAV.i }, '', '#' + tab); } catch (_) {}
+      }
+    }
+    atualizarSetas(); render();
+  }
+  function irParaIndice(i) {
+    const l = NAV.pilha[i]; if (!l) return;
+    NAV.i = i; S.mesSel = l.mes || S.mesSel; irPara(l.tab, true); window.scrollTo({ top: 0 });
+  }
+  window.addEventListener('popstate', (ev) => { const i = ev.state && typeof ev.state.apto === 'number' ? ev.state.apto : 0; if (NAV.pilha[i]) irParaIndice(i); });
+  $('navVoltar').addEventListener('click', () => { if (NAV.i > 0) history.back(); });
+  $('navAvancar').addEventListener('click', () => { if (NAV.i < NAV.pilha.length - 1) history.forward(); });
+  $('navConfig').addEventListener('click', () => irPara('dados'));
+  $('navAtualizar').addEventListener('click', () => atualizarAgora());
   document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => irPara(b.dataset.tab)));
   $('calPrev').addEventListener('click', () => { const [y, m] = S.calMes.split('-').map(Number); S.calMes = m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`; render(); });
   $('calNext').addEventListener('click', () => { const [y, m] = S.calMes.split('-').map(Number); S.calMes = m === 12 ? `${y + 1}-01` : `${y}-${pad(m + 1)}`; render(); });
@@ -1725,13 +1882,57 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   $('calNova').addEventListener('click', () => abrirEst(null));
   $('estNova').addEventListener('click', () => abrirEst(null));
   $('topNova').addEventListener('click', () => abrirEst(null));
-  $('busca').addEventListener('input', () => { $('qEst').value = $('busca').value; $('fEst').value = 'todas'; if (S.tab !== 'estadias') irPara('estadias'); else render(); });
+  // ---------- busca geral ----------
+  const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let buscaItens = [], buscaSel = -1;
+  function fecharBusca() { $('buscaRes').hidden = true; buscaSel = -1; }
+  function resultadosBusca(q) {
+    const t = semAcento(q.trim()); if (!t) return [];
+    const out = [];
+    const est = S.est.filter((e) => semAcento(e.hospede).includes(t)).sort((a, b) => ((b.checkin || '') > (a.checkin || '') ? 1 : -1)).slice(0, 6);
+    est.forEach((e) => out.push({ g: 'Estadias', txt: e.hospede || 'sem nome', sub: `${fData(e.checkin)} a ${fData(e.checkout)} · ${brl.format(num(e.valor))}`, ir: () => abrirEst(e) }));
+    const meses = [...new Set([...S.cus.map((c) => c.mes), ...S.est.map(mesReceita).filter(Boolean)])].filter((m) => semAcento(mesNome(m)).includes(t)).sort().reverse().slice(0, 4);
+    meses.forEach((m) => out.push({ g: 'Meses', txt: Cap(mesNome(m)), sub: 'estadias e custos do mês', ir: () => abrirMes(m) }));
+    const cus = S.cus.filter((c) => semAcento(`${c.descricao || ''} ${c.categoria}`).includes(t)).sort((a, b) => (b.mes > a.mes ? 1 : -1)).slice(0, 6);
+    cus.forEach((c) => out.push({ g: 'Custos', txt: c.descricao ? `${c.categoria} · ${c.descricao}` : c.categoria, sub: `${mesRot(c.mes)} · ${brl.format(num(c.valor))}`, ir: () => { irPara('custos'); editarCusto(c); } }));
+    (S.tar || []).filter((x) => semAcento(x.texto).includes(t)).slice(0, 4).forEach((x) => out.push({ g: 'Tarefas', txt: x.texto, sub: x.feita ? 'concluída' : x.data ? 'até ' + fData(x.data) : 'sem prazo', ir: () => irPara('painel') }));
+    return out;
+  }
+  function mostrarBusca() {
+    const q = $('busca').value, box = $('buscaRes');
+    if (!q.trim()) return fecharBusca();
+    buscaItens = resultadosBusca(q); buscaSel = buscaItens.length ? 0 : -1;
+    const filhos = []; let g = null;
+    buscaItens.forEach((it, i) => {
+      if (it.g !== g) { g = it.g; filhos.push(h('div', { class: 'bg' }, g)); }
+      filhos.push(h('button', { type: 'button', class: i === buscaSel ? 'sel' : '', onmousedown: (ev) => ev.preventDefault(), onclick: () => escolherBusca(i) }, h('span', null, it.txt), h('small', null, it.sub)));
+    });
+    if (!buscaItens.length) filhos.push(h('div', { class: 'vazio' }, 'Nada encontrado.'));
+    box.replaceChildren(...filhos); box.hidden = false;
+  }
+  function escolherBusca(i) { const it = buscaItens[i]; if (!it) return; fecharBusca(); $('busca').value = ''; $('busca').blur(); it.ir(); }
+  $('busca').addEventListener('input', mostrarBusca);
+  $('busca').addEventListener('focus', mostrarBusca);
+  $('busca').addEventListener('blur', () => setTimeout(fecharBusca, 120));
+  $('busca').addEventListener('keydown', (ev) => {
+    if ($('buscaRes').hidden) return;
+    const bts = [...$('buscaRes').querySelectorAll('button')];
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); buscaSel = (buscaSel + (ev.key === 'ArrowDown' ? 1 : -1) + bts.length) % Math.max(1, bts.length); bts.forEach((b, i) => b.classList.toggle('sel', i === buscaSel)); bts[buscaSel] && bts[buscaSel].scrollIntoView({ block: 'nearest' }); }
+    else if (ev.key === 'Enter') { ev.preventDefault(); if (buscaSel >= 0) escolherBusca(buscaSel); }
+    else if (ev.key === 'Escape') { fecharBusca(); $('busca').blur(); }
+  });
   $('fAno').addEventListener('change', () => { S.ano = $('fAno').value; render(); });
   $('fEst').addEventListener('change', render); $('qEst').addEventListener('input', render);
+  ['fEstAno', 'fEstMes', 'fEst', 'fEstOrd', 'fCusAno', 'fCusLMes', 'fCusTipo', 'fCusSit', 'fCusOrd'].forEach((id) => $(id).addEventListener('change', () => { guardarFiltros(); render(); }));
+  $('qCus').addEventListener('input', render);
+  $('fEstLimpar').addEventListener('click', () => { $('fEstAno').value = ''; $('fEstMes').value = ''; $('fEst').value = 'todas'; $('fEstOrd').value = 'data-desc'; $('qEst').value = ''; guardarFiltros(); render(); });
+  $('fCusLimpar').addEventListener('click', () => { $('fCusAno').value = ''; $('fCusLMes').value = ''; $('fCusTipo').value = ''; $('fCusSit').value = 'todos'; $('fCusOrd').value = 'mes-desc'; $('qCus').value = ''; guardarFiltros(); render(); });
+  { const fl = lerFiltros(); if (fl.fEst) $('fEst').value = fl.fEst; }
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.tab === 'financeiro') render(); }, 150); });
 
   S.calMes = hoje().slice(0, 7);
   const h0 = location.hash.slice(1); if (['painel', 'financeiro', 'calendario', 'estadias', 'hospede', 'custos', 'dados'].includes(h0)) S.tab = h0;
+  NAV.pilha = [lugar()]; NAV.i = 0; try { history.replaceState({ apto: 0 }, '', '#' + S.tab); } catch (_) {} atualizarSetas();
   resetCusto();
 
   // ---------- dados (salvos neste navegador) ----------
@@ -2221,6 +2422,14 @@ window.RelPDF = (() => {
         } }, 'Substituir pelos dados do backup'),
         h('button', { class: 'btn', onclick: () => box.replaceChildren() }, 'Cancelar'))));
   });
+  function atualizarAgora() {
+    const bt = $('navAtualizar');
+    if (!GAS) { render(); toast('Atualizado'); return; }
+    if (pendente || salvando) { clearTimeout(tSync); sincronizar(); toast('Enviando suas mudanças para o Drive…'); return; }
+    bt.classList.add('girando'); bt.disabled = true;
+    GAS.run.withSuccessHandler((d) => { bt.classList.remove('girando'); bt.disabled = false; if (pendente || salvando) return; aplicarCarregado(d); toast(d && d._offline ? 'Sem internet: mostrando os dados guardados' : 'Dados atualizados'); })
+      .withFailureHandler((e) => { bt.classList.remove('girando'); bt.disabled = false; toast('Não consegui atualizar: ' + (e && e.message ? e.message : e)); }).carregar();
+  }
   function recarregar() {
     if (!GAS || pendente || salvando || !S.okE || Date.now() - carregadoEm < 20000) return;
     GAS.run.withSuccessHandler((d) => { if (pendente || salvando) return; aplicarCarregado(d); }).withFailureHandler(() => {}).carregar();
